@@ -1,0 +1,1351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HTML2BinTree Studio — White IDE</title>
+  <style>
+    :root {
+      --bg-app: #f8fafc;
+      --bg-panel: #ffffff;
+      --bg-subtle: #f1f5f9;
+      --bg-hover: #e2e8f0;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --text-light: #94a3b8;
+      --accent: #2563eb;
+      --accent-hover: #1d4ed8;
+      --accent-soft: #eff6ff;
+      --left-color: #2563eb;
+      --right-color: #9333ea;
+      --success: #16a34a;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      --font-mono: "JetBrains Mono", "Fira Code", Consolas, "Courier New", monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      height: 100%;
+      font-family: var(--font-sans);
+      background-color: var(--bg-app);
+      color: var(--text-main);
+      overflow: hidden;
+    }
+
+    .ide-shell {
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      width: 100vw;
+    }
+
+    /* Top Toolbar */
+    .toolbar {
+      height: 52px;
+      background: var(--bg-panel);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 16px;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 15px;
+      letter-spacing: -0.01em;
+    }
+
+    .brand-badge {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid #bfdbfe;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      padding: 2px 7px;
+      border-radius: 5px;
+      font-weight: 600;
+    }
+
+    .toolbar-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .control-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    select, button {
+      font-family: var(--font-sans);
+      font-size: 12.5px;
+      border-radius: 6px;
+      outline: none;
+      transition: all 0.15s ease;
+    }
+
+    select {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-strong);
+      color: var(--text-main);
+      padding: 6px 10px;
+      cursor: pointer;
+    }
+
+    select:hover {
+      border-color: var(--accent);
+    }
+
+    .btn {
+      padding: 6px 12px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-panel);
+      color: var(--text-main);
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn:hover {
+      background: var(--bg-subtle);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+      border-color: var(--accent-hover);
+    }
+
+    .btn-download {
+      background: #0f172a;
+      border-color: #0f172a;
+      color: #ffffff;
+    }
+
+    .btn-download:hover {
+      background: #1e293b;
+    }
+
+    /* Main Workspace Grid */
+    .workspace {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 42% 58%;
+      grid-template-rows: 54% 46%;
+      min-height: 0;
+      background: var(--border);
+      gap: 1px;
+    }
+
+    .pane {
+      background: var(--bg-panel);
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      min-width: 0;
+    }
+
+    .pane-editor {
+      grid-row: 1 / 3;
+      grid-column: 1 / 2;
+    }
+
+    .pane-visualizer {
+      grid-row: 1 / 2;
+      grid-column: 2 / 3;
+    }
+
+    .pane-output {
+      grid-row: 2 / 3;
+      grid-column: 2 / 3;
+    }
+
+    .pane-header {
+      height: 38px;
+      background: var(--bg-subtle);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 12px;
+      flex-shrink: 0;
+    }
+
+    .pane-title {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-main);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .pane-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .mini-btn {
+      font-size: 11px;
+      padding: 3px 8px;
+      border-radius: 4px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-panel);
+      color: var(--text-main);
+      cursor: pointer;
+    }
+
+    .mini-btn:hover {
+      background: var(--bg-hover);
+    }
+
+    /* Editor with Line Numbers */
+    .editor-container {
+      flex: 1;
+      display: flex;
+      position: relative;
+      overflow: hidden;
+      background: #ffffff;
+    }
+
+    .line-numbers {
+      width: 46px;
+      padding: 12px 8px;
+      background: var(--bg-app);
+      border-right: 1px solid var(--border);
+      color: var(--text-light);
+      font-family: var(--font-mono);
+      font-size: 13px;
+      line-height: 1.55;
+      text-align: right;
+      user-select: none;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    #htmlInput {
+      flex: 1;
+      border: none;
+      outline: none;
+      resize: none;
+      padding: 12px 14px;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      line-height: 1.55;
+      color: var(--text-main);
+      background: transparent;
+      tab-size: 2;
+      white-space: pre;
+      overflow: auto;
+    }
+
+    /* Example Pills Bar */
+    .examples-bar {
+      padding: 6px 12px;
+      border-bottom: 1px solid var(--border);
+      background: #ffffff;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      overflow-x: auto;
+      flex-shrink: 0;
+    }
+
+    .example-chip {
+      font-size: 11.5px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-app);
+      color: var(--text-muted);
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .example-chip:hover,
+    .example-chip.active {
+      background: var(--accent-soft);
+      border-color: #93c5fd;
+      color: var(--accent);
+      font-weight: 500;
+    }
+
+    /* Tree Visualizer */
+    .canvas-wrapper {
+      flex: 1;
+      position: relative;
+      overflow: hidden;
+      background-color: #ffffff;
+      background-image: radial-gradient(#e2e8f0 1px, transparent 1px);
+      background-size: 18px 18px;
+      cursor: grab;
+    }
+
+    .canvas-wrapper:active {
+      cursor: grabbing;
+    }
+
+    svg#treeSvg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .legend {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .dot-left {
+      width: 10px;
+      height: 3px;
+      background: var(--left-color);
+      border-radius: 2px;
+    }
+
+    .dot-right {
+      width: 10px;
+      height: 3px;
+      background: var(--right-color);
+      border-radius: 2px;
+    }
+
+    .node-inspector {
+      height: 34px;
+      border-top: 1px solid var(--border);
+      background: var(--bg-app);
+      padding: 0 12px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      font-size: 12px;
+      color: var(--text-muted);
+      overflow-x: auto;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .inspector-kv strong {
+      color: var(--text-main);
+      font-family: var(--font-mono);
+    }
+
+    /* Output Box Tabs & Content */
+    .tabs {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .tab-btn {
+      font-size: 11.5px;
+      font-weight: 500;
+      padding: 5px 10px;
+      border: 1px solid transparent;
+      border-radius: 5px;
+      background: transparent;
+      color: var(--text-muted);
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      background: var(--bg-panel);
+      border-color: var(--border-strong);
+      color: var(--text-main);
+      font-weight: 600;
+    }
+
+    .output-box {
+      flex: 1;
+      padding: 12px 14px;
+      overflow: auto;
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      line-height: 1.55;
+      color: var(--text-main);
+      background: #ffffff;
+      white-space: pre;
+    }
+
+    /* Status Bar */
+    .statusbar {
+      height: 28px;
+      background: var(--bg-subtle);
+      border-top: 1px solid var(--border);
+      padding: 0 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11.5px;
+      color: var(--text-muted);
+      flex-shrink: 0;
+    }
+
+    .status-group {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+    }
+
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--success);
+    }
+
+    /* SVG Node Styling */
+    .tree-node {
+      cursor: pointer;
+    }
+
+    .tree-node rect {
+      transition: stroke 0.15s, fill 0.15s;
+    }
+
+    .tree-node:hover rect {
+      stroke: var(--accent);
+      stroke-width: 2px;
+    }
+
+    .tree-node.selected rect {
+      stroke: var(--accent);
+      stroke-width: 2.5px;
+      fill: #eff6ff;
+    }
+  </style>
+</head>
+<body>
+  <div class="ide-shell">
+    <!-- Top IDE Toolbar -->
+    <header class="toolbar">
+      <div class="brand">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="9" y="2" width="6" height="5" rx="1"></rect>
+          <rect x="2" y="17" width="6" height="5" rx="1"></rect>
+          <rect x="16" y="17" width="6" height="5" rx="1"></rect>
+          <path d="M12 7v5"></path>
+          <path d="M5 17v-3a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v3"></path>
+        </svg>
+        <span>HTML2BinTree Studio</span>
+        <span class="brand-badge">LCRS Binary Tree</span>
+      </div>
+
+      <div class="toolbar-controls">
+        <label class="control-group">
+          <input type="checkbox" id="ignoreWhitespace" checked />
+          Ignore empty whitespace
+        </label>
+
+        <button class="btn btn-primary" id="convertBtn">
+          &#9654; Build Binary Tree
+        </button>
+
+        <button class="btn btn-download" id="downloadBtn" title="Download binary tree file with HTML signature + uint32(1)">
+          &#11015; Download Binary (.hbt)
+        </button>
+      </div>
+    </header>
+
+    <!-- Main 3-Pane IDE Workspace -->
+    <main class="workspace">
+      <!-- Left Pane: HTML Editor -->
+      <section class="pane pane-editor">
+        <div class="pane-header">
+          <div class="pane-title">HTML Source Editor</div>
+          <div class="pane-actions">
+            <button class="mini-btn" id="formatHintBtn">Reset Example</button>
+          </div>
+        </div>
+
+        <div class="examples-bar" id="examplesBar">
+          <span style="font-size:11px;color:var(--text-muted);font-weight:600;">Examples:</span>
+          <button class="example-chip active" data-example="basic">Basic Page</button>
+          <button class="example-chip" data-example="card">UI Card</button>
+          <button class="example-chip" data-example="table">Data Table</button>
+          <button class="example-chip" data-example="form">Login Form</button>
+        </div>
+
+        <div class="editor-container">
+          <div class="line-numbers" id="lineNumbers">1</div>
+          <textarea id="htmlInput" spellcheck="false" autocomplete="off"></textarea>
+        </div>
+      </section>
+
+      <!-- Top-Right Pane: Tree Visualizer -->
+      <section class="pane pane-visualizer">
+        <div class="pane-header">
+          <div class="pane-title">
+            Binary Tree Visualization
+            <div class="legend">
+              <span class="legend-item"><span class="dot-left"></span>Left (First Child)</span>
+              <span class="legend-item"><span class="dot-right"></span>Right (Next Sibling)</span>
+            </div>
+          </div>
+          <div class="pane-actions">
+            <button class="mini-btn" id="zoomInBtn">+</button>
+            <button class="mini-btn" id="zoomOutBtn">−</button>
+            <button class="mini-btn" id="fitViewBtn">Fit View</button>
+          </div>
+        </div>
+
+        <div class="canvas-wrapper" id="canvasWrapper">
+          <svg id="treeSvg">
+            <g id="viewport"></g>
+          </svg>
+        </div>
+
+        <div class="node-inspector" id="nodeInspector">
+          <span>Click any node in the tree to inspect its tag, content, and binary pointers.</span>
+        </div>
+      </section>
+
+      <!-- Bottom-Right Pane: Generated Code & Binary Output Box -->
+      <section class="pane pane-output">
+        <div class="pane-header">
+          <div class="tabs">
+            <button class="tab-btn active" data-tab="js">Generated JS Tree Code</button>
+            <button class="tab-btn" data-tab="json">Binary Tree JSON</button>
+            <button class="tab-btn" data-tab="hex">Binary Hex Dump (HTML + v1)</button>
+          </div>
+          <div class="pane-actions">
+            <button class="mini-btn" id="copyOutputBtn">Copy Output</button>
+          </div>
+        </div>
+
+        <pre class="output-box" id="outputBox"></pre>
+      </section>
+    </main>
+
+    <!-- Bottom Status Bar -->
+    <footer class="statusbar">
+      <div class="status-group">
+        <span class="status-pill"><span class="status-dot"></span>Root: &lt;html&gt;</span>
+        <span class="status-pill" id="statNodes">Nodes: 0</span>
+        <span class="status-pill" id="statDepth">Max Depth: 0</span>
+        <span class="status-pill" id="statBytes">Binary Size: 0 bytes</span>
+      </div>
+      <div class="status-group">
+        <span class="status-pill">Header: "HTML" (4B) + uint32(1) (4B)</span>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. Preset HTML Examples
+    // =========================================================================
+    const EXAMPLES = {
+      basic: `<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <title>Sample Document</title>
+  </head>
+  <body>
+    <header>
+      <h1>Binary Tree IDE</h1>
+      <nav>
+        <a href="#home">Home</a>
+        <a href="#docs">Docs</a>
+      </nav>
+    </header>
+    <main>
+      <p>HTML converted into a Left-Child Right-Sibling binary tree.</p>
+    </main>
+  </body>
+</html>`,
+
+      card: `<html lang="en">
+  <head>
+    <title>Product Card</title>
+  </head>
+  <body>
+    <article class="card">
+      <img src="preview.png" alt="Preview" />
+      <div class="card-body">
+        <h2>Binary Parser</h2>
+        <p>Converts nested HTML tags into compact binary nodes.</p>
+        <button type="button">Inspect</button>
+      </div>
+    </article>
+  </body>
+</html>`,
+
+      table: `<html>
+  <body>
+    <section>
+      <h3>Metrics Table</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>Node</th>
+            <th>Role</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Left</td>
+            <td>First Child</td>
+          </tr>
+          <tr>
+            <td>Right</td>
+            <td>Next Sibling</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+  </body>
+</html>`,
+
+      form: `<html>
+  <body>
+    <form action="/login" method="post">
+      <fieldset>
+        <legend>Sign In</legend>
+        <label for="email">Email</label>
+        <input id="email" type="email" required />
+        <label for="pass">Password</label>
+        <input id="pass" type="password" required />
+        <button type="submit">Login</button>
+      </fieldset>
+    </form>
+  </body>
+</html>`
+    };
+
+    // =========================================================================
+    // 2. Application State
+    // =========================================================================
+    let currentExampleKey = "basic";
+    let currentTab = "js";
+    let currentTree = null;
+    let flatNodes = [];
+    let currentBinaryBuffer = null;
+    let selectedNodeId = null;
+
+    // SVG Pan/Zoom state
+    let panZoom = { x: 40, y: 30, scale: 1 };
+    let isPanning = false;
+    let panStart = { x: 0, y: 0 };
+
+    // DOM Elements
+    const htmlInput = document.getElementById("htmlInput");
+    const lineNumbers = document.getElementById("lineNumbers");
+    const ignoreWhitespaceEl = document.getElementById("ignoreWhitespace");
+    const outputBox = document.getElementById("outputBox");
+    const treeSvg = document.getElementById("treeSvg");
+    const viewport = document.getElementById("viewport");
+    const canvasWrapper = document.getElementById("canvasWrapper");
+    const nodeInspector = document.getElementById("nodeInspector");
+
+    // =========================================================================
+    // 3. HTML -> LCRS Binary Tree Conversion
+    // =========================================================================
+    class BinaryTreeNode {
+      constructor(id, type, tag, attributes = {}, text = "") {
+        this.id = id;
+        this.type = type; // "element" | "text"
+        this.tag = tag;
+        this.attributes = attributes;
+        this.text = text;
+        this.left = null;  // First Child
+        this.right = null; // Next Sibling
+      }
+    }
+
+    function htmlToBinaryTree(htmlStr, ignoreWhitespace = true) {
+      const parser = new DOMParser();
+      const doc = parser.parseFromString(htmlStr, "text/html");
+      const rootEl = doc.documentElement; // Always <html>
+
+      let nextId = 0;
+      const nodes = [];
+
+      function getFilteredChildren(domNode) {
+        const result = [];
+        for (const child of domNode.childNodes) {
+          if (child.nodeType === Node.ELEMENT_NODE) {
+            result.push(child);
+          } else if (child.nodeType === Node.TEXT_NODE) {
+            const trimmed = child.textContent.trim();
+            if (!ignoreWhitespace || trimmed.length > 0) {
+              result.push(child);
+            }
+          }
+        }
+        return result;
+      }
+
+      function buildNode(domNode) {
+        const id = nextId++;
+
+        if (domNode.nodeType === Node.TEXT_NODE) {
+          const textNode = new BinaryTreeNode(id, "text", "#text", {}, domNode.textContent.trim());
+          nodes.push(textNode);
+          return textNode;
+        }
+
+        // Extract attributes
+        const attrs = {};
+        if (domNode.attributes) {
+          for (const attr of domNode.attributes) {
+            attrs[attr.name] = attr.value;
+          }
+        }
+
+        const children = getFilteredChildren(domNode);
+
+        // If an element has a single text child and no element children,
+        // store the text content directly on the tag node for cleaner structure.
+        let directText = "";
+        let childNodesToLink = children;
+
+        if (children.length === 1 && children[0].nodeType === Node.TEXT_NODE) {
+          directText = children[0].textContent.trim();
+          childNodesToLink = [];
+        }
+
+        const treeNode = new BinaryTreeNode(
+          id,
+          "element",
+          domNode.tagName.toLowerCase(),
+          attrs,
+          directText
+        );
+        nodes.push(treeNode);
+
+        // Link first child -> left, subsequent siblings -> right
+        if (childNodesToLink.length > 0) {
+          treeNode.left = buildNode(childNodesToLink[0]);
+          let currentSibling = treeNode.left;
+          for (let i = 1; i < childNodesToLink.length; i++) {
+            currentSibling.right = buildNode(childNodesToLink[i]);
+            currentSibling = currentSibling.right;
+          }
+        }
+
+        return treeNode;
+      }
+
+      const root = buildNode(rootEl);
+      return { root, nodes };
+    }
+
+    function computeMaxDepth(node) {
+      if (!node) return 0;
+      return 1 + Math.max(computeMaxDepth(node.left), computeMaxDepth(node.right));
+    }
+
+    // =========================================================================
+    // 4. Binary Serialization ("HTML" + 32-bit int 1 + Tree Payload)
+    // =========================================================================
+    function serializeBinaryTree(nodes) {
+      const encoder = new TextEncoder();
+
+      // Calculate exact buffer size first
+      // Header: 4 bytes ("HTML") + 4 bytes (uint32 = 1) + 4 bytes (node count) = 12 bytes
+      let totalBytes = 12;
+
+      const encodedNodes = nodes.map((node) => {
+        const tagBytes = encoder.encode(node.tag);
+        const textBytes = encoder.encode(node.text || "");
+        const attrEntries = Object.entries(node.attributes || {}).map(([k, v]) => [
+          encoder.encode(k),
+          encoder.encode(String(v))
+        ]);
+
+        // Node layout:
+        // nodeId (uint32: 4)
+        // nodeType (uint8: 1) -> 1=element, 3=text
+        // leftId (int32: 4)  -> -1 if null
+        // rightId (int32: 4) -> -1 if null
+        // tagLen (uint16: 2) + tagBytes
+        // textLen (uint32: 4) + textBytes
+        // attrCount (uint16: 2) + [keyLen(2) + keyBytes + valLen(2) + valBytes]...
+        let size = 4 + 1 + 4 + 4 + 2 + tagBytes.length + 4 + textBytes.length + 2;
+        for (const [kb, vb] of attrEntries) {
+          size += 2 + kb.length + 2 + vb.length;
+        }
+        totalBytes += size;
+
+        return { node, tagBytes, textBytes, attrEntries };
+      });
+
+      const buffer = new ArrayBuffer(totalBytes);
+      const view = new DataView(buffer);
+      const bytes = new Uint8Array(buffer);
+      let offset = 0;
+
+      // 1. Signature: "HTML" (4 ASCII bytes: 0x48 0x54 0x4D 0x4C)
+      bytes[offset++] = 0x48; // 'H'
+      bytes[offset++] = 0x54; // 'T'
+      bytes[offset++] = 0x4d; // 'M'
+      bytes[offset++] = 0x4c; // 'L'
+
+      // 2. 32-bit integer with a value of 1 (little-endian)
+      view.setUint32(offset, 1, true);
+      offset += 4;
+
+      // 3. Total node count (32-bit unsigned int)
+      view.setUint32(offset, nodes.length, true);
+      offset += 4;
+
+      // 4. Write each node sequentially
+      for (const item of encodedNodes) {
+        const { node, tagBytes, textBytes, attrEntries } = item;
+
+        view.setUint32(offset, node.id, true);
+        offset += 4;
+
+        view.setUint8(offset, node.type === "element" ? 1 : 3);
+        offset += 1;
+
+        view.setInt32(offset, node.left ? node.left.id : -1, true);
+        offset += 4;
+
+        view.setInt32(offset, node.right ? node.right.id : -1, true);
+        offset += 4;
+
+        view.setUint16(offset, tagBytes.length, true);
+        offset += 2;
+        bytes.set(tagBytes, offset);
+        offset += tagBytes.length;
+
+        view.setUint32(offset, textBytes.length, true);
+        offset += 4;
+        bytes.set(textBytes, offset);
+        offset += textBytes.length;
+
+        view.setUint16(offset, attrEntries.length, true);
+        offset += 2;
+        for (const [kb, vb] of attrEntries) {
+          view.setUint16(offset, kb.length, true);
+          offset += 2;
+          bytes.set(kb, offset);
+          offset += kb.length;
+
+          view.setUint16(offset, vb.length, true);
+          offset += 2;
+          bytes.set(vb, offset);
+          offset += vb.length;
+        }
+      }
+
+      return buffer;
+    }
+
+    // =========================================================================
+    // 5. Code & Output Generators
+    // =========================================================================
+    function generateJavaScriptCode(root, nodes) {
+      const lines = [
+        "// Auto-generated HTML Left-Child / Right-Sibling Binary Tree",
+        "class BinaryTreeNode {",
+        "  constructor(id, tag, attributes = {}, text = \"\") {",
+        "    this.id = id;",
+        "    this.tag = tag;",
+        "    this.attributes = attributes;",
+        "    this.text = text;",
+        "    this.left = null;  // First Child",
+        "    this.right = null; // Next Sibling",
+        "  }",
+        "}",
+        "",
+        "// Instantiate Nodes"
+      ];
+
+      for (const n of nodes) {
+        const attrsJson = JSON.stringify(n.attributes);
+        const textJson = JSON.stringify(n.text);
+        lines.push(
+          `const node_${n.id} = new BinaryTreeNode(${n.id}, ${JSON.stringify(n.tag)}, ${attrsJson}, ${textJson});`
+        );
+      }
+
+      lines.push("", "// Link Binary Tree Pointers (left = firstChild, right = nextSibling)");
+      for (const n of nodes) {
+        if (n.left) {
+          lines.push(`node_${n.id}.left = node_${n.left.id}; // <${n.tag}> -> first child <${n.left.tag}>`);
+        }
+        if (n.right) {
+          lines.push(`node_${n.id}.right = node_${n.right.id}; // <${n.tag}> -> next sibling <${n.right.tag}>`);
+        }
+      }
+
+      lines.push("", `const root = node_${root.id}; // <html> root`);
+      return lines.join("\n");
+    }
+
+    function generateTreeJson(root) {
+      function stripCircular(node) {
+        if (!node) return null;
+        const obj = {
+          id: node.id,
+          tag: node.tag
+        };
+        if (Object.keys(node.attributes).length > 0) {
+          obj.attributes = node.attributes;
+        }
+        if (node.text) {
+          obj.text = node.text;
+        }
+        obj.left = stripCircular(node.left);
+        obj.right = stripCircular(node.right);
+        return obj;
+      }
+      return JSON.stringify(stripCircular(root), null, 2);
+    }
+
+    function generateHexDump(buffer) {
+      const bytes = new Uint8Array(buffer);
+      const lines = [
+        `// Binary Format Header Check:`,
+        `// Offset 0x00..0x03 : "HTML" Signature -> 48 54 4D 4C`,
+        `// Offset 0x04..0x07 : Version (uint32) -> 01 00 00 00 (value = 1)`,
+        `// Offset 0x08..0x0B : Node Count       -> ${flatNodes.length} nodes`,
+        `// Total Size        : ${bytes.length} bytes`,
+        ""
+      ];
+
+      for (let i = 0; i < bytes.length; i += 16) {
+        const offsetHex = i.toString(16).padStart(6, "0").toUpperCase();
+        const slice = bytes.slice(i, i + 16);
+
+        const hexParts = [];
+        let asciiPart = "";
+        for (let j = 0; j < 16; j++) {
+          if (j < slice.length) {
+            const b = slice[j];
+            hexParts.push(b.toString(16).padStart(2, "0").toUpperCase());
+            asciiPart += b >= 32 && b <= 126 ? String.fromCharCode(b) : ".";
+          } else {
+            hexParts.push("  ");
+            asciiPart += " ";
+          }
+        }
+
+        const leftHex = hexParts.slice(0, 8).join(" ");
+        const rightHex = hexParts.slice(8).join(" ");
+        lines.push(`${offsetHex}  ${leftHex}  ${rightHex}  |${asciiPart}|`);
+      }
+
+      return lines.join("\n");
+    }
+
+    function renderOutput() {
+      if (!currentTree) return;
+      if (currentTab === "js") {
+        outputBox.textContent = generateJavaScriptCode(currentTree, flatNodes);
+      } else if (currentTab === "json") {
+        outputBox.textContent = generateTreeJson(currentTree);
+      } else {
+        outputBox.textContent = generateHexDump(currentBinaryBuffer);
+      }
+    }
+
+    // =========================================================================
+    // 6. Interactive SVG Binary Tree Renderer (In-order non-overlapping layout)
+    // =========================================================================
+    function renderTreeVisualization(root) {
+      viewport.innerHTML = "";
+      if (!root) return;
+
+      const NODE_W = 128;
+      const NODE_H = 44;
+      const H_GAP = 148;
+      const V_GAP = 86;
+
+      // Assign x via in-order traversal (left < parent < right), y via depth
+      const positions = new Map();
+      let xCounter = 0;
+
+      function assignCoords(node, depth) {
+        if (!node) return;
+        assignCoords(node.left, depth + 1);
+        positions.set(node.id, {
+          node,
+          x: xCounter * H_GAP,
+          y: depth * V_GAP
+        });
+        xCounter++;
+        assignCoords(node.right, depth + 1);
+      }
+      assignCoords(root, 0);
+
+      const svgNS = "http://www.w3.org/2000/svg";
+
+      // Draw edges first
+      function drawEdges(node) {
+        if (!node) return;
+        const p = positions.get(node.id);
+
+        if (node.left) {
+          const c = positions.get(node.left.id);
+          drawEdge(p, c, "#2563eb", "L", false);
+          drawEdges(node.left);
+        }
+        if (node.right) {
+          const c = positions.get(node.right.id);
+          drawEdge(p, c, "#9333ea", "R", true);
+          drawEdges(node.right);
+        }
+      }
+
+      function drawEdge(from, to, color, label, dashed) {
+        const x1 = from.x + NODE_W / 2;
+        const y1 = from.y + NODE_H;
+        const x2 = to.x + NODE_W / 2;
+        const y2 = to.y;
+        const midY = (y1 + y2) / 2;
+
+        const path = document.createElementNS(svgNS, "path");
+        path.setAttribute("d", `M ${x1} ${y1} C ${x1} ${midY}, ${x2} ${midY}, ${x2} ${y2}`);
+        path.setAttribute("fill", "none");
+        path.setAttribute("stroke", color);
+        path.setAttribute("stroke-width", "1.8");
+        if (dashed) {
+          path.setAttribute("stroke-dasharray", "5,4");
+        }
+        viewport.appendChild(path);
+
+        // Small L / R edge badge
+        const lx = (x1 + x2) / 2;
+        const ly = midY;
+        const badgeBg = document.createElementNS(svgNS, "circle");
+        badgeBg.setAttribute("cx", lx);
+        badgeBg.setAttribute("cy", ly);
+        badgeBg.setAttribute("r", "8");
+        badgeBg.setAttribute("fill", "#ffffff");
+        badgeBg.setAttribute("stroke", color);
+        badgeBg.setAttribute("stroke-width", "1.2");
+        viewport.appendChild(badgeBg);
+
+        const badgeText = document.createElementNS(svgNS, "text");
+        badgeText.setAttribute("x", lx);
+        badgeText.setAttribute("y", ly + 3.5);
+        badgeText.setAttribute("text-anchor", "middle");
+        badgeText.setAttribute("font-size", "9.5");
+        badgeText.setAttribute("font-weight", "700");
+        badgeText.setAttribute("font-family", "var(--font-mono)");
+        badgeText.setAttribute("fill", color);
+        badgeText.textContent = label;
+        viewport.appendChild(badgeText);
+      }
+
+      drawEdges(root);
+
+      // Draw nodes
+      for (const { node, x, y } of positions.values()) {
+        const g = document.createElementNS(svgNS, "g");
+        g.setAttribute("class", `tree-node${selectedNodeId === node.id ? " selected" : ""}`);
+        g.setAttribute("transform", `translate(${x}, ${y})`);
+        g.dataset.id = node.id;
+
+        const isRoot = node.id === 0;
+        const isText = node.type === "text";
+
+        const rect = document.createElementNS(svgNS, "rect");
+        rect.setAttribute("width", NODE_W);
+        rect.setAttribute("height", NODE_H);
+        rect.setAttribute("rx", "7");
+        rect.setAttribute("fill", isRoot ? "#eff6ff" : isText ? "#fefce8" : "#ffffff");
+        rect.setAttribute("stroke", isRoot ? "#2563eb" : isText ? "#ca8a04" : "#cbd5e1");
+        rect.setAttribute("stroke-width", isRoot ? "2" : "1.4");
+        g.appendChild(rect);
+
+        // Tag label
+        const title = document.createElementNS(svgNS, "text");
+        title.setAttribute("x", NODE_W / 2);
+        title.setAttribute("y", node.text ? 18 : 26);
+        title.setAttribute("text-anchor", "middle");
+        title.setAttribute("font-size", "12");
+        title.setAttribute("font-weight", "700");
+        title.setAttribute("font-family", "var(--font-mono)");
+        title.setAttribute("fill", "#0f172a");
+        title.textContent = isText ? "#text" : `<${node.tag}>`;
+        g.appendChild(title);
+
+        // Subtitle (text snippet or id)
+        if (node.text) {
+          const sub = document.createElementNS(svgNS, "text");
+          sub.setAttribute("x", NODE_W / 2);
+          sub.setAttribute("y", 34);
+          sub.setAttribute("text-anchor", "middle");
+          sub.setAttribute("font-size", "10");
+          sub.setAttribute("font-family", "var(--font-sans)");
+          sub.setAttribute("fill", "#64748b");
+          const snippet = node.text.length > 16 ? node.text.slice(0, 15) + "…" : node.text;
+          sub.textContent = `"${snippet}"`;
+          g.appendChild(sub);
+        }
+
+        g.addEventListener("click", (e) => {
+          e.stopPropagation();
+          selectNode(node.id);
+        });
+
+        viewport.appendChild(g);
+      }
+
+      fitTreeToView();
+    }
+
+    function selectNode(nodeId) {
+      selectedNodeId = nodeId;
+      for (const el of viewport.querySelectorAll(".tree-node")) {
+        el.classList.toggle("selected", Number(el.dataset.id) === nodeId);
+      }
+      const node = flatNodes.find((n) => n.id === nodeId);
+      if (!node) return;
+
+      const attrsStr = Object.keys(node.attributes).length
+        ? Object.entries(node.attributes).map(([k, v]) => `${k}="${v}"`).join(" ")
+        : "none";
+
+      nodeInspector.innerHTML = "";
+      const items = [
+        ["ID", `#${node.id}`],
+        ["Tag", node.type === "text" ? "#text" : `<${node.tag}>`],
+        ["Left (First Child)", node.left ? `<${node.left.tag}> (#${node.left.id})` : "null"],
+        ["Right (Next Sibling)", node.right ? `<${node.right.tag}> (#${node.right.id})` : "null"],
+        ["Attributes", attrsStr],
+        ["Text", node.text ? `"${node.text}"` : "—"]
+      ];
+
+      for (const [k, v] of items) {
+        const span = document.createElement("span");
+        span.className = "inspector-kv";
+        const label = document.createTextNode(`${k}: `);
+        const strong = document.createElement("strong");
+        strong.textContent = v;
+        span.appendChild(label);
+        span.appendChild(strong);
+        nodeInspector.appendChild(span);
+      }
+    }
+
+    function applyTransform() {
+      viewport.setAttribute(
+        "transform",
+        `translate(${panZoom.x}, ${panZoom.y}) scale(${panZoom.scale})`
+      );
+    }
+
+    function fitTreeToView() {
+      const bbox = viewport.getBBox();
+      if (!bbox.width || !bbox.height) return;
+      const rect = canvasWrapper.getBoundingClientRect();
+      const pad = 28;
+      const scaleX = (rect.width - pad * 2) / bbox.width;
+      const scaleY = (rect.height - pad * 2) / bbox.height;
+      const scale = Math.min(Math.max(Math.min(scaleX, scaleY), 0.25), 1.25);
+
+      panZoom.scale = scale;
+      panZoom.x = (rect.width - bbox.width * scale) / 2 - bbox.x * scale;
+      panZoom.y = (rect.height - bbox.height * scale) / 2 - bbox.y * scale;
+      applyTransform();
+    }
+
+    // =========================================================================
+    // 7. Main Build Pipeline & Event Bindings
+    // =========================================================================
+    function buildAll() {
+      const { root, nodes } = htmlToBinaryTree(
+        htmlInput.value,
+        ignoreWhitespaceEl.checked
+      );
+      currentTree = root;
+      flatNodes = nodes;
+      currentBinaryBuffer = serializeBinaryTree(nodes);
+
+      // Update Status Bar
+      document.getElementById("statNodes").textContent = `Nodes: ${nodes.length}`;
+      document.getElementById("statDepth").textContent = `Max Depth: ${computeMaxDepth(root)}`;
+      document.getElementById("statBytes").textContent = `Binary Size: ${currentBinaryBuffer.byteLength} bytes`;
+
+      renderTreeVisualization(root);
+      renderOutput();
+
+      if (nodes.length > 0) {
+        selectNode(0);
+      }
+    }
+
+    function updateLineNumbers() {
+      const count = htmlInput.value.split("\n").length;
+      let nums = "";
+      for (let i = 1; i <= count; i++) {
+        nums += i + "\n";
+      }
+      lineNumbers.textContent = nums;
+    }
+
+    function loadExample(key) {
+      currentExampleKey = key;
+      htmlInput.value = EXAMPLES[key];
+      updateLineNumbers();
+      for (const chip of document.querySelectorAll(".example-chip")) {
+        chip.classList.toggle("active", chip.dataset.example === key);
+      }
+      buildAll();
+    }
+
+    // Editor events
+    htmlInput.addEventListener("input", () => {
+      updateLineNumbers();
+      buildAll();
+    });
+
+    htmlInput.addEventListener("scroll", () => {
+      lineNumbers.scrollTop = htmlInput.scrollTop;
+    });
+
+    htmlInput.addEventListener("keydown", (e) => {
+      if (e.key === "Tab") {
+        e.preventDefault();
+        const start = htmlInput.selectionStart;
+        const end = htmlInput.selectionEnd;
+        htmlInput.value =
+          htmlInput.value.substring(0, start) + "  " + htmlInput.value.substring(end);
+        htmlInput.selectionStart = htmlInput.selectionEnd = start + 2;
+        updateLineNumbers();
+      }
+    });
+
+    // Toolbar & Example Chips
+    document.getElementById("convertBtn").addEventListener("click", buildAll);
+    ignoreWhitespaceEl.addEventListener("change", buildAll);
+    document.getElementById("formatHintBtn").addEventListener("click", () => {
+      loadExample(currentExampleKey);
+    });
+
+    document.getElementById("examplesBar").addEventListener("click", (e) => {
+      const btn = e.target.closest(".example-chip");
+      if (btn) {
+        loadExample(btn.dataset.example);
+      }
+    });
+
+    // Output Tabs & Copy
+    for (const tabBtn of document.querySelectorAll(".tab-btn")) {
+      tabBtn.addEventListener("click", () => {
+        currentTab = tabBtn.dataset.tab;
+        for (const b of document.querySelectorAll(".tab-btn")) {
+          b.classList.toggle("active", b === tabBtn);
+        }
+        renderOutput();
+      });
+    }
+
+    document.getElementById("copyOutputBtn").addEventListener("click", async () => {
+      await navigator.clipboard.writeText(outputBox.textContent);
+      const btn = document.getElementById("copyOutputBtn");
+      const old = btn.textContent;
+      btn.textContent = "Copied!";
+      setTimeout(() => (btn.textContent = old), 1200);
+    });
+
+    // Download Binary Button ("HTML" + 32-bit int 1 + Tree Data)
+    document.getElementById("downloadBtn").addEventListener("click", () => {
+      if (!currentBinaryBuffer) buildAll();
+      const blob = new Blob([currentBinaryBuffer], { type: "application/octet-stream" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "html-binary-tree.hbt";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    });
+
+    // SVG Pan & Zoom
+    document.getElementById("zoomInBtn").addEventListener("click", () => {
+      panZoom.scale = Math.min(panZoom.scale * 1.2, 2.5);
+      applyTransform();
+    });
+
+    document.getElementById("zoomOutBtn").addEventListener("click", () => {
+      panZoom.scale = Math.max(panZoom.scale / 1.2, 0.2);
+      applyTransform();
+    });
+
+    document.getElementById("fitViewBtn").addEventListener("click", fitTreeToView);
+
+    canvasWrapper.addEventListener("mousedown", (e) => {
+      isPanning = true;
+      panStart = { x: e.clientX - panZoom.x, y: e.clientY - panZoom.y };
+    });
+
+    window.addEventListener("mousemove", (e) => {
+      if (!isPanning) return;
+      panZoom.x = e.clientX - panStart.x;
+      panZoom.y = e.clientY - panStart.y;
+      applyTransform();
+    });
+
+    window.addEventListener("mouseup", () => {
+      isPanning = false;
+    });
+
+    canvasWrapper.addEventListener(
+      "wheel",
+      (e) => {
+        e.preventDefault();
+        const factor = e.deltaY < 0 ? 1.1 : 0.9;
+        panZoom.scale = Math.min(Math.max(panZoom.scale * factor, 0.2), 2.5);
+        applyTransform();
+      },
+      { passive: false }
+    );
+
+    // Initialize on load
+    loadExample("basic");
+  </script>
+</body>
+</html>
